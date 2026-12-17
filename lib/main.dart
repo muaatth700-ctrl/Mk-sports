@@ -2,165 +2,123 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MkSportApp());
+  runApp(const MKSport());
 }
 
-const gold = Color(0xFFD4AF37);
-
-class MkSportApp extends StatelessWidget {
-  const MkSportApp({super.key});
+class MKSport extends StatelessWidget {
+  const MKSport({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'MK SPORT',
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF090909),
-        colorScheme: const ColorScheme.dark(primary: gold),
-      ),
+      theme: ThemeData.dark(),
       home: const HomePage(),
     );
   }
 }
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  final List<String> teams = [
-    'ريال مدريد',
-    'برشلونة',
-    'ليفربول',
-    'مانشستر سيتي',
-    'بايرن ميونخ',
-    'باريس سان جيرمان',
-    'مانشستر يونايتد',
-    'أرسنال',
+  final List<Map<String, dynamic>> packages = const [
+    {'name': 'beIN SPORTS', 'icon': Icons.sports_soccer},
+    {'name': 'SSC SPORTS', 'icon': Icons.live_tv},
+    {'name': 'AD SPORTS', 'icon': Icons.sports},
+    {'name': 'القنوات العراقية', 'icon': Icons.tv},
+    {'name': 'القنوات العالمية', 'icon': Icons.public},
   ];
-
-  void addTeam() {
-    final controller = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF202020),
-        title: const Text('إضافة فريق'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'اكتب اسم الفريق',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء'),
-          ),
-          TextButton(
-            onPressed: () {
-              final name = controller.text.trim();
-              if (name.isNotEmpty && !teams.contains(name)) {
-                setState(() => teams.add(name));
-              }
-              Navigator.pop(context);
-            },
-            child: const Text(
-              'إضافة',
-              style: TextStyle(color: gold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF101010),
       appBar: AppBar(
-        centerTitle: true,
         backgroundColor: Colors.black,
+        centerTitle: true,
         title: const Text(
           'MK SPORT',
           style: TextStyle(
-            color: gold,
+            color: Color(0xFFFFD700),
             fontWeight: FontWeight.bold,
-            fontSize: 26,
+            fontSize: 25,
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: gold,
-        foregroundColor: Colors.black,
-        onPressed: addTeam,
-        icon: const Icon(Icons.add),
-        label: const Text('إضافة فريق'),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'باقات القنوات الرياضية',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFFFFD700),
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 20),
+          ...packages.map((item) => Card(
+            color: const Color(0xFF202020),
+            margin: const EdgeInsets.only(bottom: 14),
+            child: ListTile(
+              leading: Icon(
+                item['icon'],
+                color: const Color(0xFFFFD700),
+                size: 35,
+              ),
+              title: Text(
+                item['name'],
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              trailing: const Icon(
+                Icons.arrow_forward_ios,
+                color: Color(0xFFFFD700),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PackagePage(
+                      packageName: item['name'],
+                    ),
+                  ),
+                );
+              },
+            ),
+          )),
+        ],
       ),
-      body: Directionality(
-        textDirection: TextDirection.rtl,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const SizedBox(height: 15),
-            const Text(
-              'مرحباً بك في MK SPORT',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: gold,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 30),
-            const Text(
-              'الفرق المشاركة',
-              style: TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 15),
-            ...teams.map((team) => Card(
-              color: const Color(0xFF1B1B1B),
-              child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFD4AF37),
-                  child: Icon(
-                    Icons.sports_soccer,
-                    color: Colors.black,
-                  ),
-                ),
-                title: Text(
-                  team,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                trailing: IconButton(
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.redAccent,
-                  ),
-                  onPressed: () {
-                    setState(() => teams.remove(team));
-                  },
-                ),
-              ),
-            )),
-            const SizedBox(height: 30),
-            const Text(
-              'البث المباشر سيضاف لاحقاً عبر مصادر مرخصة.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white54),
-            ),
-          ],
+    );
+  }
+}
+
+class PackagePage extends StatelessWidget {
+  final String packageName;
+
+  const PackagePage({super.key, required this.packageName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF101010),
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        title: Text(
+          packageName,
+          style: const TextStyle(color: Color(0xFFFFD700)),
+        ),
+      ),
+      body: const Center(
+        child: Text(
+          'سيتم إضافة القنوات هنا',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+          ),
         ),
       ),
     );
