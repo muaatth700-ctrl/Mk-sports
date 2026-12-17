@@ -1,3 +1,4 @@
+
 name: mk_sport
 description: MK SPORT football fixtures starter app.
 publish_to: 'none'
@@ -9,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  video_player: ^2.9.2
 
 dev_dependencies:
   flutter_test:
@@ -17,5 +19,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-dependencies:
-video_player: ^2.9.2
+  
