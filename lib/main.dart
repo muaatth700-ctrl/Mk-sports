@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 void main() {
@@ -8,7 +9,44 @@ void main() {
 
 const gold = Color(0xFFD4AF37);
 const black = Color(0xFF090909);
+class M3UChannel {
+  final String name;
+  final String url;
 
+  const M3UChannel({
+    required this.name,
+    required this.url,
+  });
+}
+
+Future<List<M3UChannel>> loadM3UChannels() async {
+  final content = await rootBundle.loadString('assets/mk_sport.m3u');
+  final lines = content.split(RegExp(r'\r?\n'));
+
+  final channels = <M3UChannel>[];
+  String? channelName;
+
+  for (final rawLine in lines) {
+    final line = rawLine.trim();
+
+    if (line.isEmpty) continue;
+
+    if (line.startsWith('#EXTINF:')) {
+      final commaIndex = line.lastIndexOf(',');
+      channelName = commaIndex >= 0
+          ? line.substring(commaIndex + 1).trim()
+          : null;
+    } else if (!line.startsWith('#') && channelName != null) {
+      channels.add(M3UChannel(
+        name: channelName,
+        url: line,
+      ));
+      channelName = null;
+    }
+  }
+
+  return channels;
+}
 // أضف روابط البث المرخصة هنا لاحقاً
 const Map<String, String> streamUrls = {
   'beIN SPORTS 1': '',
