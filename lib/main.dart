@@ -253,45 +253,6 @@ class ChannelsPage extends StatelessWidget {
   }
 }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: black,
-        title: Text(packageName),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: channels.map((channel) {
-          return Card(
-            color: const Color(0xFF191919),
-            child: ListTile(
-              leading: const Icon(
-                Icons.live_tv,
-                color: gold,
-                size: 30,
-              ),
-              title: Text(channel),
-              trailing: const Icon(
-                Icons.play_circle_fill,
-                color: gold,
-                size: 30,
-              ),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PlayerPage(channelName: channel),
-                  ),
-                );
-              },
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
 
 class PlayerPage extends StatefulWidget {
   final String channelName;
