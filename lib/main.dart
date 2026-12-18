@@ -188,6 +188,74 @@ class ChannelsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: black,
+      appBar: AppBar(
+        backgroundColor: black,
+        foregroundColor: gold,
+        title: Text(packageName),
+      ),
+      body: FutureBuilder<List<M3UChannel>>(
+        future: loadM3UChannels(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(color: gold),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text(
+                'تعذر تحميل قائمة القنوات',
+                style: TextStyle(color: Colors.white),
+              ),
+            );
+          }
+
+          final playlistChannels = snapshot.data ?? [];
+
+          if (playlistChannels.isEmpty) {
+            return const Center(
+              child: Text(
+                'لم تتم إضافة قنوات بعد',
+                style: TextStyle(color: gold, fontSize: 18),
+              ),
+            );
+          }
+
+          return ListView.builder(
+            itemCount: playlistChannels.length,
+            itemBuilder: (context, index) {
+              final channel = playlistChannels[index];
+
+              return ListTile(
+                leading: const Icon(Icons.play_circle_fill, color: gold),
+                title: Text(
+                  channel.name,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PlayerPage(
+                        channelName: channel.name,
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
       appBar: AppBar(
         backgroundColor: black,
         title: Text(packageName),
