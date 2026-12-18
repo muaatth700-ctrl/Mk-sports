@@ -1,6 +1,6 @@
 
 name: mk_sport
-description: MK SPORT football fixtures starter app.
+description: MK SPORT football app.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -19,6 +19,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-    assets:
+  assets:
     - assets/mk_sport.m3u
-  
+    
