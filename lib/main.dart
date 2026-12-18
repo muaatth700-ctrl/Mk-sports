@@ -1,23 +1,41 @@
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 void main() {
-  runApp(const MKSport());
+  runApp(const MkSportApp());
 }
 
-const gold = Color(0xFFFFD700);
-const black = Color(0xFF101010);
+const gold = Color(0xFFD4AF37);
+const black = Color(0xFF090909);
 
-class MKSport extends StatelessWidget {
-  const MKSport({super.key});
+// أضف روابط البث المرخصة هنا لاحقاً
+const Map<String, String> streamUrls = {
+  'beIN SPORTS 1': '',
+  'beIN SPORTS 2': '',
+  'beIN SPORTS 3': '',
+  'SSC 1': '',
+  'SSC 2': '',
+  'AD SPORTS 1': '',
+  'AD SPORTS 2': '',
+  'العراقية الرياضية': '',
+  'قنوات رياضية عالمية': '',
+};
+
+class MkSportApp extends StatelessWidget {
+  const MkSportApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(),
+      title: 'MK SPORT',
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: black,
+        colorScheme: const ColorScheme.dark(
+          primary: gold,
+        ),
+      ),
       home: const HomePage(),
     );
   }
@@ -26,85 +44,74 @@ class MKSport extends StatelessWidget {
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  final Map<String, List<String>> packages = const {
-    'beIN SPORTS': [
-      'beIN SPORTS 1',
-      'beIN SPORTS 2',
-      'beIN SPORTS 3',
-      'beIN SPORTS NEWS',
-    ],
-    'SSC SPORTS': [
-      'SSC 1',
-      'SSC 2',
-      'SSC 3',
-      'SSC EXTRA 1',
-    ],
-    'AD SPORTS': [
-      'AD SPORTS 1',
-      'AD SPORTS 2',
-    ],
-    'القنوات العراقية': [
-      'العراقية الرياضية',
-      'الرابعة الرياضية',
-    ],
-    'القنوات العالمية': [
-      'Eurosport',
-      'Sky Sports',
-      'Sport TV',
-    ],
-  };
+  final List<Map<String, dynamic>> packages = const [
+    {
+      'name': 'beIN SPORTS',
+      'channels': ['beIN SPORTS 1', 'beIN SPORTS 2', 'beIN SPORTS 3']
+    },
+    {
+      'name': 'SSC SPORTS',
+      'channels': ['SSC 1', 'SSC 2']
+    },
+    {
+      'name': 'AD SPORTS',
+      'channels': ['AD SPORTS 1', 'AD SPORTS 2']
+    },
+    {
+      'name': 'القنوات العراقية',
+      'channels': ['العراقية الرياضية']
+    },
+    {
+      'name': 'القنوات العالمية',
+      'channels': ['قنوات رياضية عالمية']
+    },
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: black,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: black,
         centerTitle: true,
         title: const Text(
           'MK SPORT',
           style: TextStyle(
             color: gold,
-            fontSize: 26,
             fontWeight: FontWeight.bold,
+            fontSize: 25,
           ),
         ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'باقات القنوات الرياضية',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: gold,
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
+          const Center(
+            child: Text(
+              'مرحباً بك في MK SPORT',
+              style: TextStyle(
+                color: gold,
+                fontSize: 21,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(height: 20),
-          ...packages.entries.map((entry) {
+          ...packages.map((package) {
             return Card(
-              color: const Color(0xFF222222),
-              margin: const EdgeInsets.only(bottom: 14),
+              color: const Color(0xFF191919),
+              margin: const EdgeInsets.only(bottom: 13),
               child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: gold,
-                  child: Icon(
-                    Icons.sports_soccer,
-                    color: Colors.black,
-                  ),
+                leading: const Icon(
+                  Icons.sports_soccer,
+                  color: gold,
+                  size: 32,
                 ),
                 title: Text(
-                  entry.key,
+                  package['name'],
                   style: const TextStyle(
-                    color: gold,
+                    color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
-                ),
-                subtitle: Text(
-                  '${entry.value.length} قنوات',
-                  style: const TextStyle(color: Colors.white70),
                 ),
                 trailing: const Icon(
                   Icons.arrow_forward_ios,
@@ -115,8 +122,8 @@ class HomePage extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (_) => ChannelsPage(
-                        name: entry.key,
-                        channels: entry.value,
+                        packageName: package['name'],
+                        channels: List<String>.from(package['channels']),
                       ),
                     ),
                   );
@@ -131,56 +138,50 @@ class HomePage extends StatelessWidget {
 }
 
 class ChannelsPage extends StatelessWidget {
-  final String name;
+  final String packageName;
   final List<String> channels;
 
   const ChannelsPage({
     super.key,
-    required this.name,
+    required this.packageName,
     required this.channels,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: black,
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: Text(name, style: const TextStyle(color: gold)),
+        backgroundColor: black,
+        title: Text(packageName),
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(14),
-        itemCount: channels.length,
-        itemBuilder: (context, index) {
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: channels.map((channel) {
           return Card(
-            color: const Color(0xFF222222),
+            color: const Color(0xFF191919),
             child: ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: gold,
-                child: Icon(Icons.tv, color: Colors.black),
+              leading: const Icon(
+                Icons.live_tv,
+                color: gold,
+                size: 30,
               ),
-              title: Text(
-                channels[index],
-                style: const TextStyle(color: Colors.white),
-              ),
+              title: Text(channel),
               trailing: const Icon(
                 Icons.play_circle_fill,
                 color: gold,
-                size: 32,
+                size: 30,
               ),
               onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => PlayerPage(
-                      channelName: channels[index],
-                    ),
+                    builder: (_) => PlayerPage(channelName: channel),
                   ),
                 );
               },
             ),
           );
-        },
+        }).toList(),
       ),
     );
   }
@@ -201,202 +202,144 @@ class PlayerPage extends StatefulWidget {
 class _PlayerPageState extends State<PlayerPage> {
   VideoPlayerController? controller;
   bool loading = false;
-  String? error;
+  String? errorMessage;
 
-  // أضف رابط البث المرخص هنا لاحقاً.
-  static const String streamUrl = '';
+  @override
+  void initState() {
+    super.initState();
+    startPlayer();
+  }
 
   Future<void> startPlayer() async {
-    if (streamUrl.isEmpty) {
-      setState(() {
-        error = 'لم تتم إضافة رابط البث بعد';
-      });
-      return;
-    }
+    final url = streamUrls[widget.channelName] ?? '';
 
-    setState(() {
-      loading = true;
-      error = null;
-    });
+    if (url.isEmpty) return;
+
+    setState(() => loading = true);
+
+    final video = VideoPlayerController.networkUrl(Uri.parse(url));
 
     try {
-      final video = VideoPlayerController.networkUrl(
-        Uri.parse(streamUrl),
-      );
-
       await video.initialize();
-      await video.play();
-
       if (!mounted) {
         await video.dispose();
         return;
       }
 
-      setState(() {
-        controller = video;
-        loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        loading = false;
-        error = 'تعذر تشغيل البث';
-      });
+      controller = video;
+      await controller!.play();
+    } catch (_) {
+      await video.dispose();
+      errorMessage = 'تعذر تشغيل البث حالياً';
     }
-  }
 
-  Future<void> toggleFullscreen() async {
-    final isFullscreen =
-        MediaQuery.of(context).orientation ==
-        Orientation.landscape;
-
-    await SystemChrome.setPreferredOrientations(
-      isFullscreen
-          ? [DeviceOrientation.portraitUp]
-          : [
-              DeviceOrientation.landscapeLeft,
-              DeviceOrientation.landscapeRight,
-            ],
-    );
+    if (mounted) {
+      setState(() => loading = false);
+    }
   }
 
   @override
   void dispose() {
     controller?.dispose();
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-    ]);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final video = controller;
+    final hasUrl =
+        (streamUrls[widget.channelName] ?? '').isNotEmpty;
 
     return Scaffold(
-      backgroundColor: black,
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: Text(
-          widget.channelName,
-          style: const TextStyle(color: gold),
-        ),
+        backgroundColor: black,
+        title: Text(widget.channelName),
       ),
-      body: Column(
-        children: [
-          const SizedBox(height: 25),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: Container(
-              color: Colors.black,
-              child: video != null && video.value.isInitialized
-                  ? VideoPlayer(video)
-                  : Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.sports_soccer,
-                            color: gold,
-                            size: 65,
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'MK SPORT',
-                            style: TextStyle(
-                              color: gold,
-                              fontSize: 27,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (loading)
-                            const CircularProgressIndicator(
-                              color: gold,
-                            ),
-                          if (error != null)
-                            Padding(
-                              padding: const EdgeInsets.all(8),
-                              child: Text(
-                                error!,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ),
-                        ],
+      body: Center(
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: Container(
+            width: double.infinity,
+            color: const Color(0xFF151515),
+            child: !hasUrl
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Icon(
+                        Icons.sports_soccer,
+                        color: gold,
+                        size: 65,
                       ),
-                    ),
-            ),
+                      SizedBox(height: 12),
+                      Text(
+                        'MK SPORT',
+                        style: TextStyle(
+                          color: gold,
+                          fontSize: 27,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        'البث غير متاح حالياً',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        'سيتم إضافة رابط البث المرخص لاحقاً',
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  )
+                : loading
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: gold,
+                        ),
+                      )
+                    : errorMessage != null
+                        ? Center(child: Text(errorMessage!))
+                        : controller != null &&
+                                controller!.value.isInitialized
+                            ? Stack(
+                                alignment: Alignment.bottomCenter,
+                                children: [
+                                  VideoPlayer(controller!),
+                                  VideoProgressIndicator(
+                                    controller!,
+                                    allowScrubbing: true,
+                                  ),
+                                  Align(
+                                    alignment: Alignment.center,
+                                    child: IconButton(
+                                      iconSize: 55,
+                                      color: gold,
+                                      icon: Icon(
+                                        controller!.value.isPlaying
+                                            ? Icons.pause_circle
+                                            : Icons.play_circle,
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          controller!.value.isPlaying
+                                              ? controller!.pause()
+                                              : controller!.play();
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : const Center(
+                                child: Text('جاري تجهيز المشغّل'),
+                              ),
           ),
-          const SizedBox(height: 20),
-          if (video != null && video.value.isInitialized)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  onPressed: () {
-                    setState(() {
-                      video.value.isPlaying
-                          ? video.pause()
-                          : video.play();
-                    });
-                  },
-                  icon: Icon(
-                    video.value.isPlaying
-                        ? Icons.pause_circle
-                        : Icons.play_circle,
-                    color: gold,
-                    size: 42,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    setState(() {
-                      video.setVolume(
-                        video.value.volume > 0 ? 0 : 1,
-                      );
-                    });
-                  },
-                  icon: Icon(
-                    video.value.volume > 0
-                        ? Icons.volume_up
-                        : Icons.volume_off,
-                    color: gold,
-                    size: 32,
-                  ),
-                ),
-                IconButton(
-                  onPressed: toggleFullscreen,
-                  icon: const Icon(
-                    Icons.fullscreen,
-                    color: gold,
-                    size: 36,
-                  ),
-                ),
-              ],
-            )
-          else
-            ElevatedButton.icon(
-              onPressed: loading ? null : startPlayer,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: gold,
-                foregroundColor: Colors.black,
-              ),
-              icon: const Icon(Icons.play_arrow),
-              label: const Text('تشغيل القناة'),
-            ),
-          const Spacer(),
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              'MK SPORT | SPORTS LIVE',
-              style: TextStyle(
-                color: gold,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
